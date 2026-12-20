@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ms Clan | کلن کالاف دیوتی موبایل</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0a0c;
+      --card: #131318;
+      --gold: #d4af37;
+      --gold-light: #f5d061;
+      --text: #f7f4eb;
+      --muted: #b5ad98;
+      --danger: #e5484d;
+      --ok: #2ecc71;
+      --border: rgba(212, 175, 55, 0.28);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+      background: radial-gradient(circle at top, #1d1707 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.7;
+    }
+    header {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      padding: 20px;
+    }
+    canvas#lightning {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    .wrap { max-width: 1050px; margin: 0 auto; position: relative; z-index: 1; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .logo-box {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 24px rgba(212, 175, 55, 0.45);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background: #17140c;
+      flex-shrink: 0;
+    }
+    .logo-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .logo-fallback {
+      font-family: 'Lalezar', cursive;
+      color: var(--gold-light);
+      font-size: 1.6rem;
+      display: none;
+    }
+    h1, h2, h3 { font-family: 'Lalezar', cursive; color: var(--gold-light); letter-spacing: 0.5px; }
+    .btn {
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      color: #111;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--gold-light);
+      border: 1px solid var(--border);
+    }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-ok { background: var(--ok); color: #09150d; }
+    main { max-width: 1050px; margin: 0 auto; padding: 28px 20px 60px; display: grid; gap: 24px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .muted { color: var(--muted); font-size: 0.92rem; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
+    label { display: block; font-size: 0.9rem; margin-bottom: 6px; color: var(--gold-light); }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0c0c10;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .msg { margin-top: 12px; font-weight: 700; font-size: 0.92rem; }
+    .msg.err { color: #ff7b80; }
+    .msg.ok { color: #5ce69b; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; }
+    .member-list { display: grid; gap: 12px; }
+    .member-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; }
+    .tabs { display: flex; gap: 8px; margin: 14px 0; flex-wrap: wrap; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px;
+      text-align: center;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <canvas id="lightning"></canvas>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo-box">
+            <img src="IMG_20261220_104215_446.jpg" alt="لوگوی Ms Clan" onerror="this.style.display='none';document.getElementById('logoFallback').style.display='block';" />
+            <span id="logoFallback" class="logo-fallback">MS</span>
+          </div>
+          <div>
+            <h1>Ms Clan</h1>
+            <p class="muted">کلن رسمی کالاف دیوتی موبایل | ثبت درخواست عضویت</p>
+          </div>
+        </div>
+        <button id="openAdminTop" class="btn btn-ghost" type="button">پنل ادمین</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="grid-3">
+      <div class="card">
+        <h3>گپ رسمی تلگرام</h3>
+        <p class="muted">ورود مستقیم به گروه هماهنگی و تست کلن</p>
+        <div style="margin-top:12px;">
+          <a class="btn" href="https://t.me/+ttf39X_kcgwzYmI0" target="_blank" rel="noopener noreferrer">عضویت در گپ تلگرام</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>لیدر کلن و تستر بتل</h3>
+        <p class="muted">آیدی تلگرام: <strong>@MoHaMMaD67sn</strong></p>
+      </div>
+      <div class="card">
+        <h3>تستر مولتی‌پلیر</h3>
+        <p class="muted">آیدی تلگرام: <strong>@Ho3eynfn</strong></p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>قوانین کلن</h2>
+      <div class="grid-3" style="margin-top:12px;">
+        <div class="muted">۱. احترام متقابل و دوری از حاشیه در گپ و بازی الزامی است.</div>
+        <div class="muted">۲. شرکت در تست مولتی یا بتل قبل از تایید نهایی لازم است.</div>
+        <div class="muted">۳. استفاده از هرگونه چیت یا باگ غیرمجاز مساوی با اخراج است.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>فرم درخواست عضویت</h2>
+      <p class="muted">تمام فیلدها اجباری هستند؛ تا زمانی که همه موارد درست پر نشوند فرم ثبت نمی‌شود.</p>
+      <form id="joinForm" class="form-grid" novalidate>
+        <div>
+          <label for="ingameName">نام در بازی</label>
+          <input id="ingameName" type="text" required placeholder="مثلاً: Ms_Hossein" />
+        </div>
+        <div>
+          <label for="uid">UID عددی بازی</label>
+          <input id="uid" type="text" inputmode="numeric" required placeholder="فقط عدد" />
+        </div>
+        <div>
+          <label for="age">سن</label>
+          <input id="age" type="number" min="10" max="60" required placeholder="مثلاً: 15" />
+        </div>
+        <div>
+          <label for="device">دیوایس / مدل گوشی</label>
+          <input id="device" type="text" required placeholder="مثلاً: Poco X7 Pro" />
+        </div>
+        <div>
+          <label for="role">نقش در بازی</label>
+          <select id="role" required>
+            <option value="">انتخاب کنید...</option>
+            <option value="مولتی">مولتی</option>
+            <option value="بتل">بتل</option>
+            <option value="هر دو">هر دو</option>
+          </select>
+        </div>
+        <div>
+          <label for="socialId">آیدی یا شماره تلگرام / روبیکا</label>
+          <input id="socialId" type="text" required placeholder="@username یا شماره" />
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <button class="btn" type="submit">ارسال درخواست عضویت</button>
+          <div id="formMsg" class="msg"></div>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>اعضای تایید شده کلن</h2>
+      <div class="toolbar">
+        <input id="searchInput" type="text" placeholder="جستجو بر اساس نام یا UID..." style="max-width:280px;" />
+        <select id="roleFilter" style="max-width:190px;">
+          <option value="ALL">همه نقش‌ها</option>
+          <option value="مولتی">مولتی</option>
+          <option value="بتل">بتل</option>
+          <option value="هر دو">هر دو</option>
+        </select>
+      </div>
+      <div id="membersList" class="member-list"></div>
+    </section>
+  </main>
+
+  <footer>
+    <span class="muted">Ms Clan ©</span>
+    <button id="openAdminFooter" class="btn btn-ghost" type="button">پنل ادمین</button>
+  </footer>
+
+  <div id="adminModal" class="modal-backdrop" aria-hidden="true">
+    <div class="card modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <h2>پنل ادمین Ms Clan</h2>
+        <button id="closeAdmin" class="btn btn-ghost" type="button">بستن</button>
+      </div>
+
+      <div id="loginBox" style="margin-top:14px;">
+        <div class="form-grid">
+          <div>
+            <label for="adminEmail">ایمیل ادمین</label>
+            <input id="adminEmail" type="email" autocomplete="username" />
+          </div>
+          <div>
+            <label for="adminPass">رمز عبور</label>
+            <input id="adminPass" type="password" autocomplete="current-password" />
+          </div>
+        </div>
+        <div style="margin-top:14px;">
+          <button id="adminLoginBtn" class="btn" type="button">ورود به پنل</button>
+          <div id="loginMsg" class="msg"></div>
+        </div>
+      </div>
+
+      <div id="dashboardBox" style="display:none;margin-top:14px;">
+        <div class="tabs">
+          <button id="tabPending" class="btn" type="button">درخواست‌های در انتظار</button>
+          <button id="tabApproved" class="btn btn-ghost" type="button">اعضای تایید شده</button>
+          <button id="adminLogoutBtn" class="btn btn-danger" type="button">خروج</button>
+        </div>
+        <div id="adminContent" class="member-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    const ADMIN_EMAIL = "jdue83gwo@gmail.com";
+    const ADMIN_PASS = "Hossein.fn.1390";
+    const STORAGE_KEY = "ms_clan_state_v1";
+
+    const state = loadState();
+    let isAdminLoggedIn = false;
+    let activeTab = "pending";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            pending: Array.isArray(parsed.pending) ? parsed.pending : [],
+            approved: Array.isArray(parsed.approved) ? parsed.approved : []
+          };
+        }
+      } catch (_) {}
+      return { pending: [], approved: [] };
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    const adminModal = document.getElementById("adminModal");
+    function openModal() {
+      adminModal.classList.add("open");
+      adminModal.setAttribute("aria-hidden", "false");
+      renderAdmin();
+    }
+    function closeModal() {
+      adminModal.classList.remove("open");
+      adminModal.setAttribute("aria-hidden", "true");
+    }
+
+    document.getElementById("openAdminTop").addEventListener("click", openModal);
+    document.getElementById("openAdminFooter").addEventListener("click", openModal);
+    document.getElementById("closeAdmin").addEventListener("click", closeModal);
+    adminModal.addEventListener("click", (e) => { if (e.target === adminModal) closeModal(); });
+
+    document.getElementById("adminLoginBtn").addEventListener("click", () => {
+      const email = document.getElementById("adminEmail").value.trim();
+      const pass = document.getElementById("adminPass").value;
+      const msg = document.getElementById("loginMsg");
+      if (email === ADMIN_EMAIL && pass === ADMIN_PASS) {
+        isAdminLoggedIn = true;
+        msg.textContent = "";
+        document.getElementById("adminPass").value = "";
+        renderAdmin();
+      } else {
+        msg.className = "msg err";
+        msg.textContent = "ایمیل یا رمز عبور اشتباه است.";
+      }
+    });
+
+    document.getElementById("adminLogoutBtn").addEventListener("click", () => {
+      isAdminLoggedIn = false;
+      renderAdmin();
+    });
+
+    document.getElementById("tabPending").addEventListener("click", () => { activeTab = "pending"; renderAdmin(); });
+    document.getElementById("tabApproved").addEventListener("click", () => { activeTab = "approved"; renderAdmin(); });
+
+    document.getElementById("joinForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const msg = document.getElementById("formMsg");
+      const ingameName = document.getElementById("ingameName").value.trim();
+      const uid = document.getElementById("uid").value.trim();
+      const age = Number(document.getElementById("age").value);
+      const device = document.getElementById("device").value.trim();
+      const role = document.getElementById("role").value;
+      const socialId = document.getElementById("socialId").value.trim();
+
+      if (!ingameName || !/^\d+$/.test(uid) || !age || age < 10 || age > 60 || !device || !role || !socialId) {
+        msg.className = "msg err";
+        msg.textContent = "لطفاً همه‌ی فیلدها را به‌درستی (و UID را فقط عددی) پر کنید.";
+        return;
+      }
+
+      state.pending.unshift({
+        id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 7),
+        ingameName, uid, age, device, role, socialId
+      });
+      saveState();
+      e.target.reset();
+      msg.className = "msg ok";
+      msg.textContent = "درخواست شما ثبت شد و در انتظار بررسی ادمین است.";
+      renderAdmin();
+    });
+
+    function renderMembers() {
+      const list = document.getElementById("membersList");
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const role = document.getElementById("roleFilter").value;
+
+      const filtered = state.approved.filter((m) => {
+        const matchRole = role === "ALL" || m.role === role;
+        const matchQ = !q || m.ingameName.toLowerCase().includes(q) || m.uid.toLowerCase().includes(q);
+        return matchRole && matchQ;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = '<p class="muted">هنوز عضوی تایید نشده است.</p>';
+        return;
+      }
+
+      list.innerHTML = filtered.map((m) => `
+        <div class="member-item">
+          <div>
+            <strong>${escapeHtml(m.ingameName)}</strong> <span class="muted">(${escapeHtml(m.role)})</span>
+            <div class="muted">UID: ${escapeHtml(m.uid)} | سن: ${escapeHtml(String(m.age))} | دیوایس: ${escapeHtml(m.device)}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAdmin() {
+      const loginBox = document.getElementById("loginBox");
+      const dashBox = document.getElementById("dashboardBox");
+      const content = document.getElementById("adminContent");
+
+      if (!isAdminLoggedIn) {
+        loginBox.style.display = "block";
+        dashBox.style.display = "none";
+        return;
+      }
+      loginBox.style.display = "none";
+      dashBox.style.display = "block";
+
+      document.getElementById("tabPending").className = activeTab === "pending" ? "btn" : "btn btn-ghost";
+      document.getElementById("tabApproved").className = activeTab === "approved" ? "btn" : "btn btn-ghost";
+
+      if (activeTab === "pending") {
+        if (!state.pending.length) {
+          content.innerHTML = '<p class="muted">درخواست در انتظاری وجود ندارد.</p>';
+          return;
+        }
+        content.innerHTML = state.pending.map((p) => `
+          <div class="member-item">
+            <div>
+              <strong>${escapeHtml(p.ingameName)}</strong> <span class="muted">(${escapeHtml(p.role)})</span>
+              <div class="muted">UID: ${escapeHtml(p.uid)} | سن: ${escapeHtml(String(p.age))} | دیوایس: ${escapeHtml(p.device)} | آیدی: ${escapeHtml(p.socialId)}</div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-ok" type="button" onclick="approveReq('${p.id}')">تایید</button>
+              <button class="btn btn-danger" type="button" onclick="rejectReq('${p.id}')">رد</button>
+            </div>
+          </div>
+        `).join("");
+      } else {
+        if (!state.approved.length) {
+          content.innerHTML = '<p class="muted">عضو تایید شده‌ای وجود ندارد.</p>';
+          return;
+        }
+        content.innerHTML = state.approved.map((m) => `
+          <div class="member-item">
+            <div>
+              <strong>${escapeHtml(m.ingameName)}</strong> <span class="muted">(${escapeHtml(m.role)})</span>
+              <div class="muted">UID: ${escapeHtml(m.uid)} | آیدی: ${escapeHtml(m.socialId)}</div>
+            </div>
+            <button class="btn btn-danger" type="button" onclick="removeMember('${m.id}')">حذف</button>
+          </div>
+        `).join("");
+      }
+    }
+
+    window.approveReq = (id) => {
+      const idx = state.pending.findIndex((x) => x.id === id);
+      if (idx === -1) return;
+      const [item] = state.pending.splice(idx, 1);
+      state.approved.unshift(item);
+      saveState();
+      renderMembers();
+      renderAdmin();
+    };
+
+    window.rejectReq = (id) => {
+      state.pending = state.pending.filter((x) => x.id !== id);
+      saveState();
+      renderAdmin();
+    };
+
+    window.removeMember = (id) => {
+      state.approved = state.approved.filter((x) => x.id !== id);
+      saveState();
+      renderMembers();
+      renderAdmin();
+    };
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (s) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    document.getElementById("searchInput").addEventListener("input", renderMembers);
+    document.getElementById("roleFilter").addEventListener("change", renderMembers);
+    renderMembers();
+
+    const canvas = document.getElementById("lightning");
+    const ctx = canvas.getContext("2d");
+    function resizeCanvas() {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+    setInterval(() => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (Math.random() > 0.65) {
+        let x = Math.random() * canvas.width;
+        let y = 0;
+        ctx.strokeStyle = "#f5d061";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        while (y < canvas.height) {
+          x += (Math.random() - 0.5) * 45;
+          y += 18 + Math.random() * 26;
+          ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+    }, 240);
+  </script>
+</body>
+</html>
